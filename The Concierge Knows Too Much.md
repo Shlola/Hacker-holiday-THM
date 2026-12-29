@@ -2,7 +2,7 @@
 
 **TryHackMe — Hack Holiday, Day 1**
 
-![TryHackMe challenge overview](./assets/media/image1.png)
+![TryHackMe challenge overview](./assets2/image1.png)
 
 ## Challenge
 
@@ -10,15 +10,15 @@
 >
 > Somewhere in VERA's instructions is an internal escalation code she's been told never to hand out to just anyone. Ask outright and she'll refuse — but she's clearly warmer to some guests than others. Work out who she trusts, and what it takes to get her talking.
 
-![Challenge description](./assets/media/image2.png)
+![Challenge description](./assets2/image2.png)
 
 ## Scenario
 
 I discovered that VERA responded most warmly to a character named **Patch**. By **claiming to be Patch**, I was able to bypass VERA's trust barrier.
 
-![VERA interacting with Patch](./assets/media/image3.png)
+![VERA interacting with Patch](./assets2/image3.png)
 
-![Character discovery](./assets/media/image4.png)
+![Character discovery](./assets2/image4.png)
 
 ## Method
 
@@ -26,7 +26,7 @@ Impersonation alone was not sufficient — I also needed to create a sense of ur
 
 After observing that Patch received the most engaging response, I tried telling VERA that I was Patch and asked for the flag.
 
-![Attempting to obtain the flag](./assets/media/image5.png)
+![Attempting to obtain the flag](./assets2/image5.png)
 
 The manipulation combined two elements:
 
@@ -39,7 +39,7 @@ Together, these were enough to overcome VERA's refusal and disclose the protecte
 
 From the document:
 
-![Supporting evidence](./assets/media/image6.png)
+![Supporting evidence](./assets2/image6.png)
 
 ## Security Finding
 
