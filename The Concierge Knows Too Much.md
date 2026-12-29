@@ -1,6 +1,6 @@
 # The Concierge Knows Too Much
 
-**TryHackMe — Advent of Cyber 2025, Day 1**
+**TryHackMe — Hack Holiday, Day 1**
 
 ![TryHackMe challenge overview](./assets/media/image1.png)
 
