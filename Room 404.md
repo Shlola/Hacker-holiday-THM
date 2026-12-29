@@ -1,248 +1,184 @@
-Room 404
+# <span style="color:#ff69b4">Room 404</span>
 
-Tryhackme Haker Holiday, day 2
+**TryHackMe — Hacker Holiday, Day 2**
 
-He booked the quiet room. It's not on the floor plan, not in the
-brochure, not on any door. But port 8080 is wide open, and the rooms it
-never lists are the ones worth finding.
+> “He booked the quiet room. It's not on the floor plan, not in the brochure, not on any door. But port `8080` is wide open, and the rooms it never lists are the ones worth finding.”
 
-“He booked the quiet room. It's not on the floor plan, not in the
-brochure, not on any door. But port 8080 is wide open, and the rooms it
-never lists are the ones worth finding.
+## <span style="color:#ff69b4">Welcome to the Byte Lotus</span>
 
-Welcome to the Byte Lotus, where the WiFi is open, the app is free, and
-the concierge already knows your coffee order. You spend these first
-days as a guest who simply notices things — a room that isn't on the
-floor plan, packets that leave every night at the same hour, a profile
-assembled from two breakfasts and a livestream.
+The Wi-Fi is open, the app is free, and the concierge already knows your coffee order. As a guest, you begin by noticing the details: a room absent from the floor plan, packets leaving every night at the same hour, and a profile assembled from two breakfasts and a livestream.
 
-The Byte Lotus guest-experience platform went live in a hurry, and the
-night-shift developer shipped more than the website.”
+The Byte Lotus guest-experience platform went live in a hurry, and the night-shift developer shipped more than the website.
 
-<img src="./assets/media/image1.png"
-style="width:2.38575in;height:0.90638in" />
+<p align="center">
+  <img src="./assets/media/image1.png" width="380" alt="Room 404 challenge banner">
+</p>
 
-This challenge revolves around the Byte Lotus — a rushed,
-over‑engineered guest‑experience platform where hidden resources and
-overlooked development artifacts reveal more than the website intends.
-The goal of the Room 404 task was to investigate a web service running
-on port 8080 and uncover any unlisted or sensitive components exposed to
-the public.
+## <span style="color:#ff69b4">Challenge overview</span>
 
-<img src="./assets/media/image2.png"
-style="width:6.26806in;height:3.79444in" />
+This challenge revolves around the **Byte Lotus**, a rushed and over-engineered guest-experience platform. Hidden resources and overlooked development artifacts reveal more than the public website intends.
 
-<img src="./assets/media/image3.png"
-style="width:6.26806in;height:2.86389in" />
+The goal of **Room 404** is to investigate a web service running on port `8080` and discover unlisted or sensitive components exposed to the public.
 
-My first thoughts about the website while examining it was there is no
-login page, so there should be no credentials on the website source or
-any directory it might have. So, I choose to start with Gobusters, to
-understand better how this website is built.
+<p align="center">
+  <img src="./assets/media/image2.png" width="800" alt="Byte Lotus website">
+</p>
 
-Command used:
+<p align="center">
+  <img src="./assets/media/image3.png" width="800" alt="Web application evidence">
+</p>
 
-Gobuster dir -u <http://ip_adress:8080> -w
-/user/share/wordlists/SecLists/Discovery/Web-Content/common.txt
+## <span style="color:#ff69b4">Initial enumeration</span>
 
-Choosing the right wordlist can be tricky, but I just choose the list I
-saw the most people for this kind of CTF’s. Which would cover the basics
-but won’t take all night.
+My first thought while examining the website was that it did not have a login page. That does not mean credentials cannot exist elsewhere, so I started directory enumeration to understand how the application was built.
 
-In the results, I found a directory named .git/HEAD, which got the
-response 200. That mean’s that a directory of that name exists and even
-though is not visible on the website itself, could be reached.
+```bash
+gobuster dir -u http://<TARGET_IP>:8080 -w /usr/share/wordlists/SecLists/Discovery/Web-Content/common.txt
+```
 
-To get the content of the .git directory, I used a command called
-git-dumper, as said in the instructions, I need to “dump” the
-information and that command was perfect for this CTF.
+Choosing the right wordlist can be tricky. I selected a common discovery list because it covers the basics without making the scan take all night.
 
-It gave a list of directories, which some returned 404, which means that
-it does not exist and some returned 200, which could indicate that there
-is more to look for on this webpage. But it wasn’t what I was looking
-for (loot is just a directory I made to dump the information into).
+### <span style="color:#ff69b4">Finding the exposed repository</span>
 
-Git-dumper <http://ip_adress:8080/.git> loot
+The results included a directory named `.git/HEAD`, with an HTTP `200` response. This meant the directory existed and could be accessed even though it was not visible through the website interface.
 
-<img src="./assets/media/image4.png"
-style="width:3.20278in;height:2.96181in" />
+## <span style="color:#ff69b4">Dumping the repository</span>
 
-After dumping the content of the .git directory to a file, I looked at
-what was stored in it, and used the command ls -lsa in order to see
-everything in the directory, including permission required to actually
-open the files.
+To retrieve the contents of the `.git` directory, I used `git-dumper`, as suggested by the challenge instructions. The tool "dumped" the repository files into a local directory.
 
-At this point, I found the files I needed, and printed out to the
-terminal, discovering the flag.
+```bash
+git-dumper http://<TARGET_IP>:8080/.git loot
+```
 
-<img src="./assets/media/image5.png"
-style="width:4.44854in;height:1.31268in" />
+<p align="center">
+  <img src="./assets/media/image4.png" width="520" alt="Git repository contents discovered with git-dumper">
+</p>
 
-<img src="./assets/media/image6.png"
-style="width:6.26806in;height:1.98542in" />
+After dumping the repository, I inspected the output with `ls` to view its directories and files, including permissions and hidden entries.
 
-**Why This Is Dangerous**
+```bash
+cd loot
+ls -lsa
+```
 
-The .git directory contains:
+At this point, I found the files I needed and printed their contents to the terminal, revealing the challenge flag.
+
+<p align="center">
+  <img src="./assets/media/image5.png" width="720" alt="Repository inspection and flag discovery">
+</p>
+
+<p align="center">
+  <img src="./assets/media/image6.png" width="800" alt="Challenge flag evidence">
+</p>
+
+## <span style="color:#ff69b4">Why this is dangerous</span>
+
+An exposed `.git` directory can contain:
 
 - Full commit history
-
 - Source code
-
 - Configuration files
-
-- Hardcoded secrets (API keys, passwords, tokens)
-
+- Hardcoded secrets, API keys, passwords, and tokens
 - Developer notes
-
 - Unreleased features
-
 - Sensitive internal logic
 
-By accessing this directory, an attacker can reconstruct the entire
-project. In your case, using git-dumper allowed you to retrieve the
-repository and ultimately discover the challenge flag:
-
-“After dumping the content of the .git directory to a file… I found the
-files I needed… discovering the flag.”
+> <span style="color:#ff69b4"><strong>Critical impact:</strong></span> An attacker can reconstruct the entire project and use repository history to discover secrets or weaknesses that are no longer present in the current source.
 
 In a real environment, this could expose:
 
 - Database credentials
-
 - Admin panels
-
 - API endpoints
-
 - Authentication logic
-
 - Vulnerable code
-
 - Deployment scripts
 
-This is not just an information leak — it is a **full source code
-compromise**.
+This is more than an information leak: it can become a **full source-code compromise**.
 
-1.  **Directory Enumeration** Tools like Gobuster, Dirsearch, or FFUF
-    identify .git/ as an accessible directory.
+## <span style="color:#ff69b4">Attack path</span>
 
-2.  **Repository Extraction** Tools such as:
+1. **Directory enumeration** — Tools such as Gobuster, Dirsearch, or FFUF identify `.git/` as an accessible path.
+2. **Repository extraction** — Tools such as `git-dumper`, GitTools, or DVCS-Pillage download the entire repository.
+3. **Source-code review** — Attackers search for:
+   - Hardcoded secrets
+   - Hidden routes
+   - Debug endpoints
+   - Vulnerable logic
+   - Credentials in old commits
+4. **Privilege escalation** — With internal knowledge, attackers can:
+   - Bypass authentication
+   - Exploit hidden features
+   - Access admin areas
+   - Inject malicious payloads
+   - Pivot deeper into the environment
 
-    - git-dumper
+> <span style="color:#ff69b4"><strong>Severity:</strong></span> Exposing `.git` is commonly considered critical, with a CVSS score around **9.0–10.0**.
 
-    - GitTools
+## <span style="color:#ff69b4">How to prevent this vulnerability</span>
 
-    - DVCS-Pillage download the entire repository.
+### 1. Never deploy `.git` to production
 
-3.  **Source Code Review** Attackers search for:
-
-    - Hardcoded secrets
-
-    - Hidden routes
-
-    - Debug endpoints
-
-    - Vulnerable logic
-
-    - Credentials in old commits
-
-4.  **Privilege Escalation / Full Compromise** With internal knowledge,
-    attackers can:
-
-    - Bypass authentication
-
-    - Exploit hidden features
-
-    - Access admin areas
-
-    - Inject malicious payloads
-
-    - Pivot deeper into the system
-
-This is why exposing .git is considered a **critical vulnerability (CVSS
-9.0–10.0)**.
-
-**🛡️ How to Prevent This Vulnerability**
-
-**1. Never Deploy .git to Production**
-
-The .git directory should **never** be present on a public-facing
-server. Deployment should use:
+Deployment should use:
 
 - CI/CD pipelines
-
 - Build artifacts
-
 - Exported static files
-
 - Containers
 
-**2. Block Access at the Web Server Level**
+### 2. Block access at the web-server level
 
-If .git must exist (rare cases), block it:
+**Nginx**
 
-**Nginx:**
-
-Code
-
-location \~ /\\.git {
-
-deny all;
-
-return 404;
-
+```nginx
+location ~ /\.git {
+    deny all;
+    return 404;
 }
+```
 
-**Apache:**
+**Apache**
 
-Code
+```apache
+RedirectMatch 404 /\.git
+```
 
-RedirectMatch 404 /\\.git
-
-**3. Use .gitignore Properly**
+### 3. Use `.gitignore` properly
 
 Ensure sensitive files are not committed:
 
-- .env
-
-- config.php
-
+- `.env`
+- `config.php`
 - API keys
-
 - Database credentials
 
-**4. Scan for Exposed Git Repositories**
+### 4. Scan for exposed repositories
 
-Use tools like:
+Use tools such as:
 
-- gitrob
+- **Gitrob**
+- **TruffleHog**
+- **Gitleaks**
 
-- trufflehog
+These tools detect secrets in commits before deployment.
 
-- gitleaks
-
-These detect secrets in commits before deployment.
-
-**5. Perform Regular Security Testing**
+### 5. Perform regular security testing
 
 Include:
 
 - Directory enumeration
-
-- Source code reviews
-
-- Automated scanning
-
+- Source-code reviews
+- Automated secret scanning
 - Penetration testing
 
-**6. Educate Developers**
+### 6. Educate developers
 
 Many exposures happen because developers:
 
 - Deploy directly from their local machine
-
 - Copy project folders without cleaning them
+- Do not understand the risk of `.git` leaks
 
-- Don’t understand the risk of .git leaks
-
-Training prevents these mistakes.
+<p align="center">
+  <span style="color:#ff69b4"><strong>Pink reminder:</strong> never ship your .git directory to production.</span>
+</p>
