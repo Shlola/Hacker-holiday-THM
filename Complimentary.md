@@ -9,16 +9,16 @@ same set it hands everyone. They're read-only, but read-only of every
 guest's contacts, location, and passwords, not just Lambo's. She gave
 consent. Technically.”
 
-<img src="./assets/media/image1.png"
+<img src="./assets3/image1.png"
 style="width:6.26806in;height:3.25139in" />
 
-<img src="./assets/media/image2.png"
+<img src="./assets3/image2.png"
 style="width:6.26806in;height:1.49722in" />
 
-<img src="./assets/media/image3.png"
+<img src="./assets3/image3.png"
 style="width:2.31282in;height:1.64606in" />
 
-<img src="./assets/media/image4.png"
+<img src="./assets3/image4.png"
 style="width:4.92708in;height:2.60417in" />
 
 In this challenge we were given a website that said that all guests were
@@ -43,14 +43,14 @@ java script off this website, I found the entire credentials to use for
 the cloud service. Which means, someone was not careful enough while
 designing the website or during maintenance.
 
-<img src="./assets/media/image5.png"
+<img src="./assets3/image5.png"
 style="width:4.09375in;height:1.26042in" />
 
 I needed an identity to act as a “guest” in the wellness app’s cloud
 environment. The identity pool was misconfigured, so *anyone* could
 request an identity. I received a temporary “user” inside Cognito.
 
-<img src="./assets/media/image6.png"
+<img src="./assets3/image6.png"
 style="width:5.58411in;height:1.40645in" />
 
 This command takes the Identity ID I got earlier and asks AWS for
@@ -85,7 +85,7 @@ creds.json)
 export AWS_SECRET_ACCESS_KEY=\$(jq -r '.Credentials.SecretKey'
 creds.json)
 
-<img src="./assets/media/image7.png"
+<img src="./assets3/image7.png"
 style="width:6.26806in;height:3.39375in" />export
 AWS_SESSION_TOKEN=\$(jq -r '.Credentials.SessionToken' creds.json) “
 
@@ -108,7 +108,7 @@ You wanted to confirm that:
 
 This proves you successfully assumed the role.
 
-<img src="./assets/media/image8.png"
+<img src="./assets3/image8.png"
 style="width:6.26129in;height:1.18767in" />
 
 This command reads **every item** in a DynamoDB table.
@@ -124,7 +124,7 @@ DynamoDB is a **serverless key‑value and document database** provided by
 AWS. You don’t manage servers, storage, upgrades, or maintenance — AWS
 handles all of that behind the scenes.
 
-<img src="./assets/media/image9.png"
+<img src="./assets3/image9.png"
 style="width:6.23004in;height:0.31254in" />
 
 By using this this command, after validating that I have my own
@@ -132,7 +132,7 @@ credentials, I was able to read **all guest wellness profiles**, proving
 the cloud was insecure an find the flag. In contrasts to being able to
 see only my own information.
 
-<img src="./assets/media/image10.png"
+<img src="./assets3/image10.png"
 style="width:6.19878in;height:0.92721in" />
 
 These commands together show:
