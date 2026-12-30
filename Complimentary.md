@@ -1,241 +1,192 @@
-Complimentary
+# 🌸 Complimentary
 
-Tryhackme Haker Holiday, day 3
+### TryHackMe Hacker Holiday — Day 3
 
-A cloud challenge
+> **Challenge type:** Cloud Security  
+> **Theme:** Misconfigured AWS identity and permissions
 
-“Install the free app and it hands your phone a set of cloud keys, the
-same set it hands everyone. They're read-only, but read-only of every
-guest's contacts, location, and passwords, not just Lambo's. She gave
-consent. Technically.”
+<p align="center">
+  <img src="./assets3/image1.png" alt="Complimentary challenge overview" />
+</p>
 
-<img src="./assets3/image1.png"
-style="width:6.26806in;height:3.25139in" />
+> “The app gave every guest a shared set of cloud keys. They were read-only—but for every guest's contacts, location, and passwords.”
 
-<img src="./assets3/image2.png"
-style="width:6.26806in;height:1.49722in" />
+<p align="center">
+  <img src="./assets3/image2.png" alt="Complimentary challenge context" />
+</p>
 
-<img src="./assets3/image3.png"
-style="width:2.31282in;height:1.64606in" />
+<p align="center">
+  <img src="./assets3/image3.png" alt="Challenge evidence" width="360" />
+</p>
 
-<img src="./assets3/image4.png"
-style="width:4.92708in;height:2.60417in" />
+<p align="center">
+  <img src="./assets3/image4.png" alt="Challenge evidence" width="700" />
+</p>
 
-In this challenge we were given a website that said that all guests were
-given a free account in the wellness centre. At first, I looked around
-on the page source and inspected the website.
+## 🌷 Starting Point
 
-At fir you can see a few things from the URL alone, it’s a AWS account.
-It has Amazon.com at the end and an S3 signature in the middle, which
-tell me there is a could account to look for.
+The wellness centre website appeared to provide every guest with a free account. I began by inspecting the page source and reviewing the website's links and scripts.
 
-http://\[.\]complimentary-wellness-app-332173347248.s3-website-us-east-1.amazonaws.com/
+The URL immediately revealed that this was an AWS S3-hosted application:
 
-Amazon S3 is a secure, scalable cloud storage service within the AWS
-platform that organizations use to store files, back up critical data,
-host shared information and manage digital assets. It provides durable,
-encrypted storage that can be accessed from anywhere, making it ideal
-for both sensitive information and large‑scale collaboration across
-teams or entire companies.
+```text
+http://complimentary-wellness-app-332173347248.s3-website-us-east-1.amazonaws.com/
+```
 
-But that is what we are trying to test in this CTF, is it secure? In the
-java script off this website, I found the entire credentials to use for
-the cloud service. Which means, someone was not careful enough while
-designing the website or during maintenance.
+Amazon S3 is a secure, scalable cloud storage service within AWS. Organizations use it to store files, back up data, host shared information, and manage digital assets. It offers durable storage that can be accessed from anywhere.
 
-<img src="./assets3/image5.png"
-style="width:4.09375in;height:1.26042in" />
+The key question was whether this challenge deployment had been configured securely. In the website's JavaScript, I found credentials that should never have been exposed to a public client.
 
-I needed an identity to act as a “guest” in the wellness app’s cloud
-environment. The identity pool was misconfigured, so *anyone* could
-request an identity. I received a temporary “user” inside Cognito.
+<p align="center">
+  <img src="./assets3/image5.png" alt="Exposed credentials in JavaScript" width="650" />
+</p>
 
-<img src="./assets3/image6.png"
-style="width:5.58411in;height:1.40645in" />
+## 🌸 Requesting a Temporary Identity
 
-This command takes the Identity ID I got earlier and asks AWS for
-**temporary access keys**.
+The identity pool was misconfigured, allowing **anyone** to request an identity. The application returned a temporary unauthenticated user from AWS Cognito.
 
-These keys include:
+<p align="center">
+  <img src="./assets3/image6.png" alt="Cognito identity result" width="700" />
+</p>
 
-- AccessKeyId
+Using the returned Identity ID, I requested temporary AWS credentials:
 
-- SecretKey
+```bash
+aws cognito-identity get-credentials-for-identity \
+  --identity-id 'us-east-1:4d571309-b08b-c910-5f3e-840bfee0a451' \
+  --region us-east-1 \
+  > creds.json
+```
 
-- SessionToken
+The response contains:
 
-I wanted to see whether the identity had permissions to read cloud data.
-Because the app was insecure, Cognito gave me **valid AWS credentials**.
-I saved these credentials in creds.json.
+- `AccessKeyId`
+- `SecretKey`
+- `SessionToken`
 
-“aws cognito-identity get-credentials-for-identity \\
+I extracted the values with `jq` and configured them as environment variables:
 
---identity-id 'us-east-1:4d571309-b08b-c910-5f3e-840bfee0a451' \\
+```bash
+export AWS_ACCESS_KEY_ID="$(jq -r '.Credentials.AccessKeyId' creds.json)"
+export AWS_SECRET_ACCESS_KEY="$(jq -r '.Credentials.SecretKey' creds.json)"
+export AWS_SESSION_TOKEN="$(jq -r '.Credentials.SessionToken' creds.json)"
+```
 
---region us-east-1 \\
+<p align="center">
+  <img src="./assets3/image7.png" alt="AWS credentials configuration" />
+</p>
 
-\> creds.json”
+Without these environment variables, the AWS CLI has no credentials and cannot authenticate.
 
-I used jq to extract the keys from the JSON file and set them as
-environment variables.
+## 💗 Verifying the Identity
 
-“export AWS_ACCESS_KEY_ID=\$(jq -r '.Credentials.AccessKeyId'
-creds.json)
+I checked the resulting identity with:
 
-export AWS_SECRET_ACCESS_KEY=\$(jq -r '.Credentials.SecretKey'
-creds.json)
-
-<img src="./assets3/image7.png"
-style="width:6.26806in;height:3.39375in" />export
-AWS_SESSION_TOKEN=\$(jq -r '.Credentials.SessionToken' creds.json) “
-
-Without exporting these values, AWS CLI would have no credentials and
-every command would fail.
-
+```bash
 aws sts get-caller-identity
+```
 
-This command shows **who you are** according to AWS.
+This command confirms:
 
-**Why you used it**
+- whether the credentials are valid;
+- whether AWS has authenticated the caller; and
+- whether the session is using the Cognito unauthenticated role.
 
-You wanted to confirm that:
+<p align="center">
+  <img src="./assets3/image8.png" alt="AWS caller identity result" />
+</p>
 
-- your credentials were valid
+## 🌺 Reading DynamoDB Data
 
-- you were authenticated
+DynamoDB is a serverless key-value and document database from AWS. AWS manages the servers, storage, maintenance, and upgrades.
 
-- you were using the Cognito unauthenticated role
+I scanned the guest wellness profile table:
 
-This proves you successfully assumed the role.
+```bash
+aws dynamodb scan \
+  --table-name complimentary-GuestWellnessProfiles \
+  --region us-east-1
+```
 
-<img src="./assets3/image8.png"
-style="width:6.26129in;height:1.18767in" />
+<p align="center">
+  <img src="./assets3/image9.png" alt="DynamoDB table scan" />
+</p>
 
-This command reads **every item** in a DynamoDB table.
+After confirming that my credentials were valid, I could read the **complete guest wellness profile table**. This provided the flag and demonstrated that guest data was not isolated to the signed-in user.
 
-“aws dynamodb scan --table-name complimentary-GuestWellnessProfiles
---region us-east-1”
+<p align="center">
+  <img src="./assets3/image10.png" alt="Recovered guest data and flag" />
+</p>
 
-I suspected the wellness app stored guest data in DynamoDB. Since the
-credentials were overly permissive, you tested whether you could read
-the table.
+## 🧁 Findings
 
-DynamoDB is a **serverless key‑value and document database** provided by
-AWS. You don’t manage servers, storage, upgrades, or maintenance — AWS
-handles all of that behind the scenes.
+The tested configuration exposed multiple weaknesses:
 
-<img src="./assets3/image9.png"
-style="width:6.23004in;height:0.31254in" />
+- [x] AWS credentials were embedded in public JavaScript.
+- [x] Cognito allowed anyone to obtain an unauthenticated identity.
+- [x] The identity received overly permissive AWS permissions.
+- [x] Those permissions allowed access to DynamoDB guest data.
+- [x] No effective controls prevented unauthorized access or monitoring.
 
-By using this this command, after validating that I have my own
-credentials, I was able to read **all guest wellness profiles**, proving
-the cloud was insecure an find the flag. In contrasts to being able to
-see only my own information.
+This chain of issues was exactly what the challenge expected us to discover.
 
-<img src="./assets3/image10.png"
-style="width:6.19878in;height:0.92721in" />
+## 🌸 Scale of Responsibility
 
-These commands together show:
+The vulnerability was not caused by a single mistake. It resulted from failures across several layers of responsibility.
 
-- The website exposed AWS credentials in JavaScript
+### 1. Developer Responsibility
 
-- Cognito allowed anyone to request an identity
+The developers embedded AWS credentials directly in client-side JavaScript and exposed sensitive access keys to every visitor.
 
-- The identity had permissions to obtain AWS keys
+Developers should:
 
-- Those keys allowed access to DynamoDB guest data
+- keep secrets out of client-side code;
+- follow secure coding practices;
+- validate that cloud resources are accessed safely; and
+- avoid shipping hard-coded keys.
 
-- The cloud configuration was dangerously insecure
+### 2. Cloud Architect / DevOps Responsibility
 
-This is exactly what the challenge wanted you to discover.
+Even after credentials are leaked, secure configuration should limit the damage. This environment was misconfigured:
 
-**Scale of Responsibility**
+- Cognito allowed unauthenticated identities to obtain valid credentials;
+- IAM roles were overly permissive; and
+- DynamoDB guest data could be read without proper authorization.
 
-The vulnerabilities uncovered in this challenge highlight failures
-across several layers of responsibility within the cloud environment.
-Each layer plays a critical role in maintaining security, and a
-breakdown at any point can expose sensitive data — as seen in the
-Complimentary Wellness App.
+Cloud teams are responsible for:
 
-**1. Developer Responsibility**
+- designing secure identity flows;
+- enforcing least-privilege permissions; and
+- regularly auditing cloud resources.
 
-The developers of the wellness app made a critical mistake by embedding
-AWS credentials directly inside the website’s JavaScript. This exposed
-sensitive access keys to every user who visited the site. Developers are
-responsible for:
+### 3. Security Team Responsibility
 
-- keeping secrets out of client‑side code
+A security team should identify and prevent these issues before deployment. That includes:
 
-- following secure coding practices
+- reviewing code for exposed secrets;
+- monitoring unusual access patterns;
+- enforcing secure cloud policies; and
+- conducting regular penetration tests.
 
-- validating that cloud resources are accessed safely
+The readable guest profiles suggested that no meaningful security review had taken place.
 
-In this case, the failure was fundamental: the app shipped with
-hard‑coded keys that granted access to real cloud data.
+### 4. Organizational Responsibility
 
-**2. Cloud Architect / DevOps Responsibility**
+At the highest level, the organization must establish safeguards that prevent insecure deployments. This includes:
 
-Even with leaked credentials, proper cloud configuration should have
-limited the damage. Instead, the AWS environment was misconfigured:
+- requiring code reviews;
+- mandating cloud-security standards;
+- training developers on secure practices; and
+- ensuring compliance with privacy regulations.
 
-- Cognito allowed unauthenticated identities to obtain valid AWS
-  credentials
+## 💕 Final Summary
 
-- IAM roles were overly permissive
+This challenge demonstrated how insecure cloud practices can escalate into full data compromise:
 
-- DynamoDB tables were readable without authentication
+- anyone could obtain AWS credentials;
+- anyone could read sensitive guest data; and
+- no monitoring or protection mechanisms prevented the exposure.
 
-Cloud architects and DevOps engineers are responsible for:
+---
 
-- designing secure identity flows
-
-- enforcing least‑privilege permissions
-
-- regularly auditing cloud resources
-
-Here, the cloud environment lacked basic security controls.
-
-**3. Security Team Responsibility**
-
-A security team should detect and prevent these issues long before
-deployment. Their responsibilities include:
-
-- reviewing code for exposed secrets
-
-- monitoring for unusual access patterns
-
-- enforcing secure cloud policies
-
-- conducting regular penetration tests
-
-The presence of readable guest wellness profiles suggests no meaningful
-security review took place.
-
-**4. Organizational Responsibility**
-
-At the highest level, the organization must enforce policies that
-prevent insecure deployments. This includes:
-
-- requiring code reviews
-
-- mandating cloud security standards
-
-- training developers on secure practices
-
-- ensuring compliance with privacy regulations
-
-The organization failed to implement safeguards that would have
-prevented the exposure of guest data.
-
-The scale of responsibility shows that this was not a single mistake —
-it was a chain of failures across multiple roles. The result was a cloud
-environment where:
-
-- anyone could obtain AWS credentials
-
-- anyone could read sensitive guest data
-
-- no monitoring or protection mechanisms were in place
-
-This challenge demonstrates how insecure cloud practices can escalate
-into full data compromise, even in a simple “wellness app.”
+<p align="center"><strong>🌸 Complimentary Wellness App • TryHackMe Cloud Challenge 🌸</strong></p>
