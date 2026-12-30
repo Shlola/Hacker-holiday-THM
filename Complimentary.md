@@ -1,4 +1,4 @@
-# 🌸 Complimentary
+# Complimentary
 
 ### TryHackMe Hacker Holiday — Day 3
 
@@ -23,7 +23,7 @@
   <img src="./assets3/image4.png" alt="Challenge evidence" width="700" />
 </p>
 
-## 🌷 Starting Point
+## Starting Point
 
 The wellness centre website appeared to provide every guest with a free account. I began by inspecting the page source and reviewing the website's links and scripts.
 
@@ -41,7 +41,7 @@ The key question was whether this challenge deployment had been configured secur
   <img src="./assets3/image5.png" alt="Exposed credentials in JavaScript" width="650" />
 </p>
 
-## 🌸 Requesting a Temporary Identity
+## Requesting a Temporary Identity
 
 The identity pool was misconfigured, allowing **anyone** to request an identity. The application returned a temporary unauthenticated user from AWS Cognito.
 
@@ -78,7 +78,7 @@ export AWS_SESSION_TOKEN="$(jq -r '.Credentials.SessionToken' creds.json)"
 
 Without these environment variables, the AWS CLI has no credentials and cannot authenticate.
 
-## 💗 Verifying the Identity
+## Verifying the Identity
 
 I checked the resulting identity with:
 
@@ -96,7 +96,7 @@ This command confirms:
   <img src="./assets3/image8.png" alt="AWS caller identity result" />
 </p>
 
-## 🌺 Reading DynamoDB Data
+## Reading DynamoDB Data
 
 DynamoDB is a serverless key-value and document database from AWS. AWS manages the servers, storage, maintenance, and upgrades.
 
@@ -118,7 +118,7 @@ After confirming that my credentials were valid, I could read the **complete gue
   <img src="./assets3/image10.png" alt="Recovered guest data and flag" />
 </p>
 
-## 🧁 Findings
+## Findings
 
 The tested configuration exposed multiple weaknesses:
 
@@ -130,7 +130,7 @@ The tested configuration exposed multiple weaknesses:
 
 This chain of issues was exactly what the challenge expected us to discover.
 
-## 🌸 Scale of Responsibility
+## Scale of Responsibility
 
 The vulnerability was not caused by a single mistake. It resulted from failures across several layers of responsibility.
 
@@ -179,7 +179,7 @@ At the highest level, the organization must establish safeguards that prevent in
 - training developers on secure practices; and
 - ensuring compliance with privacy regulations.
 
-## 💕 Final Summary
+## Final Summary
 
 This challenge demonstrated how insecure cloud practices can escalate into full data compromise:
 
@@ -189,4 +189,4 @@ This challenge demonstrated how insecure cloud practices can escalate into full 
 
 ---
 
-<p align="center"><strong>🌸 Complimentary Wellness App • TryHackMe Cloud Challenge 🌸</strong></p>
+<p align="center"><strong>Complimentary Wellness App • TryHackMe Cloud Challenge</strong></p>
