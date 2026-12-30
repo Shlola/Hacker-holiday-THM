@@ -1,71 +1,115 @@
-Packed Light
+# <span style="color:#ff69b4">Packed Light</span>
 
-<img src="./assets4/image1.png"
-style="width:5.98in;height:1.93777in" />
+**TryHackMe — Hacker Holiday**
 
-<img src="./assets4/image2.png"
-style="width:4.6569in;height:1.21892in" />
+> A hotel session cookie contains encoded data. Extract the value, identify the XOR key, and recover the hidden flag.
 
-<img src="./assets4/image3.png"
-style="width:2.32324in;height:1.33352in" />
+<p align="center">
+  <img src="./assets4/image1.png" width="800" alt="Packed Light challenge banner">
+</p>
 
-<img src="./assets4/image4.png"
-style="width:1.21892in;height:2.20864in" />
+## <span style="color:#ff69b4">Challenge overview</span>
 
-<img src="./assets4/image5.png"
-style="width:1.47937in;height:0.40631in" />
+This challenge involves network traffic captured in a PCAP file. The goal is to inspect HTTP cookies, extract the session data, recognize an encoding pattern, and decode the hidden flag.
 
-<img src="./assets4/image6.png"
-style="width:6.26806in;height:0.72778in" />
+<p align="center">
+  <img src="./assets4/image2.png" width="745" alt="Challenge information">
+</p>
 
-<img src="./assets4/image7.png"
-style="width:6.26806in;height:5.37361in" />
+<p align="center">
+  <img src="./assets4/image3.png" width="372" alt="Traffic evidence">
+</p>
 
-1.  tshark -r traffic.pcapng -Y 'http.cookie contains
-    "hotel_sess_state="' -T fields -e http.cookie \| grep -oP
-    'hotel_sess_state=\K\[^;\]+'
+<p align="center">
+  <img src="./assets4/image4.png" width="195" alt="Challenge detail">
+</p>
 
-<img src="./assets4/image8.png"
-style="width:4.928in;height:3.5767in" />
+<p align="center">
+  <img src="./assets4/image5.png" width="237" alt="Challenge detail">
+</p>
 
-2.  tshark -r traffic.pcapng -Y 'http.cookie contains
-    "hotel_sess_state"' -T fields -e http.cookie \> cookies.txt
+<p align="center">
+  <img src="./assets4/image6.png" width="800" alt="Challenge detail">
+</p>
 
-<img src="./assets4/image9.png"
-style="width:3.52317in;height:4.28607in" />
+<p align="center">
+  <img src="./assets4/image7.png" width="800" alt="Packet capture overview">
+</p>
 
-<img src="./assets4/image10.png"
-style="width:1.6392in;height:3.91917in" />
+## <span style="color:#ff69b4">Extracting the session cookies</span>
 
-Finding the key:
+Use **TShark** to filter for HTTP requests containing `hotel_sess_state=` and print the cookie value from matching packets.
 
-1.  **Decode the first Base64 value:** HA== decodes to the raw hex byte
-    0x1c (decimal 28).
+```bash
+tshark -r traffic.pcapng \
+  -Y 'http.cookie contains "hotel_sess_state="' \
+  -T fields -e http.cookie \
+  | grep -oP 'hotel_sess_state=\K[^;]+'
+```
 
-2.  **Use the known flag format:** Since this is a TryHackMe challenge,
-    you know the flag almost certainly starts with **T** (THM{...}). In
-    ASCII, T is 0x54.
+<p align="center">
+  <img src="./assets4/image8.png" width="789" alt="TShark extracting session cookies">
+</p>
 
-3.  **XOR the two together:** Because XOR is reversible (ciphertext ⊕
-    plaintext = key):
+To preserve all matching cookie fields for later analysis, redirect the full TShark output to a text file:
 
-    - 0x1c ^ 0x54 = 0x48
+```bash
+tshark -r traffic.pcapng \
+  -Y 'http.cookie contains "hotel_sess_state"' \
+  -T fields -e http.cookie > cookies.txt
+```
 
-    - In ASCII, 0x48 is **H**.
+<p align="center">
+  <img src="./assets4/image9.png" width="564" alt="Matching cookies saved to a file">
+</p>
 
-4.  **Verify on the next values:**
+<p align="center">
+  <img src="./assets4/image10.png" width="262" alt="Extracted cookie values">
+</p>
 
-    - AA== (0x00) ^ 0x48 = 0x48 (**H**)
+## <span style="color:#ff69b4">Finding the XOR key</span>
 
-    - BQ== (0x05) ^ 0x48 = 0x4d (**M**)
+The extracted values are Base64-encoded bytes. The first few values can be decoded and XORed to reveal the key.
 
-    - Mw== (0x33) ^ 0x48 = 0x7b (**{**)
+### 1. Decode the first Base64 value
 
-Since the first four characters spell **THM{**, you immediately confirm
-H (0x48) is the right key.
+`HA==` decodes to the raw hex byte `0x1c`, or decimal `28`.
 
-After extracting the encoded letters, I used Cyber chef to decode it and
-get the flag.
+### 2. Apply the known flag format
 
-<img src="./assets4/image11.png"
-style="width:6.26806in;height:4.19028in" />
+TryHackMe flags normally begin with **THM{**. In ASCII, `T` is `0x54`.
+
+### 3. XOR the values
+
+Because XOR is reversible, use:
+
+```text
+ciphertext XOR plaintext = key
+```
+
+- `0x1c ^ 0x54 = 0x48`
+- In ASCII, `0x48` is **H**
+
+### 4. Verify the key
+
+Test the next decoded values against the recovered key:
+
+| Base64 | Decoded byte | XOR with `0x48` | Result |
+|---|---:|---:|---|
+| `AA==` | `0x00` | `0x48` | **H** |
+| `BQ==` | `0x05` | `0x4d` | **M** |
+| `Mw==` | `0x33` | `0x7b` | **{** |
+
+The first four characters spell **THM{**, confirming that `H` (`0x48`) is the correct XOR key.
+
+## <span style="color:#ff69b4">Decoding the flag</span>
+
+After extracting all encoded letters, I decoded them with CyberChef and recovered the flag.
+
+<p align="center">
+  <img src="./assets4/image11.png" width="800" alt="CyberChef decoding the encoded flag">
+</p>
+
+<p align="center">
+  <span style="color:#ff69b4"><strong>Pink takeaway:</strong> Base64 hides the bytes, but XOR makes the original plaintext recoverable with a known prefix.</span>
+</p>
