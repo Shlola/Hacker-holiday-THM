@@ -1,12 +1,17 @@
-# Overheard at Breakfast
+<h1 align="center">
+  <img src="https://img.shields.io/badge/Overheard_at_Breakfast-FB6F92?style=for-the-badge" alt="Overheard at Breakfast">
+</h1>
 
 <div align="center">
 
 **Two strangers. One conversation. One profile they never meant to reveal.**
 
+[![Challenge Type](https://img.shields.io/badge/Challenge-OSINT-F472B6?style=flat-square)](#)
+[![Difficulty](https://img.shields.io/badge/Difficulty-Easy-F9A8D4?style=flat-square)](#)
+
 </div>
 
-> **Challenge type:** Open-Source Intelligence (OSINT)
+---
 
 Unlike most CTF challenges, this one did not begin with Nmap. Because it is an OSINT challenge, I started by examining the file provided.
 
@@ -24,7 +29,9 @@ The conversation mentions social media, revealing two useful clues:
 - Lambo uses a service to synchronize his social media profiles.
 - The email address associated with him is **lambobytelotushotel@gmail.com**.
 
-<img src="./assets6/image1.png" alt="Conversation screenshot" />
+<p align="center">
+  <img src="./assets6/image1.png" alt="Conversation screenshot" />
+</p>
 
 ## 2. Identifying the Service
 
@@ -40,7 +47,9 @@ I used the following command to hash the email address:
 echo -n "lambobytelotushotel@gmail.com" | md5sum
 ```
 
-<img src="./assets6/image2.png" alt="MD5 hash result" />
+<p align="center">
+  <img src="./assets6/image2.png" alt="MD5 hash result" />
+</p>
 
 I appended the resulting hash to the Gravatar profile URL and found the associated user profile.
 
@@ -48,16 +57,20 @@ I appended the resulting hash to the Gravatar profile URL and found the associat
 
 Another hash was displayed on the profile page:
 
-<img src="./assets6/image3.png" alt="Hash found on the profile page" />
+<p align="center">
+  <img src="./assets6/image3.png" alt="Hash found on the profile page" />
+</p>
 
 I decoded the value in CyberChef. It was not hashed, but encoded with **Base64**, a common technique for hiding information.
 
-<img src="./assets6/image4.png" alt="Decoded flag result" />
+<p align="center">
+  <img src="./assets6/image4.png" alt="Decoded flag result" />
+</p>
 
 ---
 
 <div align="center">
 
-**Challenge completed**
+[![Status](https://img.shields.io/badge/Challenge-Completed-FB6F92?style=for-the-badge)](#)
 
 </div>
