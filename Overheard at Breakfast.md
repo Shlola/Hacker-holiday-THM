@@ -1,53 +1,63 @@
-**Overheard at Breakfast**
+# Overheard at Breakfast
 
-Two strangers. One conversation. One profile they never meant to reveal.
+<div align="center">
 
-Unlike most CTf’s, because this is OSINT, I didn’t start with Nmap but
-with looking at the file I was given.
+**Two strangers. One conversation. One profile they never meant to reveal.**
 
-The file has this screenshot of what looks like private conversation.
-Which is strange, because how did t get there? But ok, let investigate.
+</div>
 
-There were 2 main voices:
+> **Challenge type:** Open-Source Intelligence (OSINT)
 
-1.  Ponzi
+Unlike most CTF challenges, this one did not begin with Nmap. Because it is an OSINT challenge, I started by examining the file provided.
 
-2.  Lambo
+## 1. Reviewing the Evidence
 
-They are talking about social media, which then we lean 2 clues:
+The file contains a screenshot of what appears to be a private conversation. It was unusual to find it in the challenge package, but it provided the first important clues.
 
-1.  Lambo uses a social media to update all his social media’s. That
-    social is called something with a G....
+There are two main voices in the conversation:
 
-2.  He uses an email <lambobytelotushotel@gmail.com>
+1. **Ponzi**
+2. **Lambo**
 
-<img src="./assets6/image1.png"
-style="width:6.26806in;height:4.16181in" />
+The conversation mentions social media, revealing two useful clues:
 
-A quick search online, gave a name of a social named Gravatar. Rom being
-online, I know that to avoid (or try) vulnerabilities on user side,
-developers hash the user’s id to hide it. But this social used a very
-weak hash and we also have already a detail that might help us.
+- Lambo uses a service to synchronize his social media profiles.
+- The email address associated with him is **lambobytelotushotel@gmail.com**.
 
-I used the command
+<img src="./assets6/image1.png" alt="Conversation screenshot" />
 
-Echo “email” -n \| md5sum
+## 2. Identifying the Service
 
-To hash the email address I found:
+A quick online search identified the service as **Gravatar**.
 
-<img src="./assets6/image2.png"
-style="width:4.34436in;height:1.33352in" />
+I also knew that applications commonly use hashes of a user's identifier to avoid exposing it directly. Gravatar uses a weak-enough identifier that can be reproduced when the source value is available.
 
-I pasted it at the end off the URL, and there is the user:
+## 3. Hashing the Email Address
 
-There is another hash on the web page:
+I used the following command to hash the email address:
 
-<img src="./assets6/image3.png"
-style="width:4.93391in;height:4.08281in" />
+```bash
+echo -n "lambobytelotushotel@gmail.com" | md5sum
+```
 
-I pasted it to Cyberchef and there is a flag, I was not hashed but
-encoded using Base64. A very common tatic used today by attacker to hide
-information.
+<img src="./assets6/image2.png" alt="MD5 hash result" />
 
-<img src="./assets6/image4.png"
-style="width:6.26806in;height:3.3125in" />
+I appended the resulting hash to the Gravatar profile URL and found the associated user profile.
+
+## 4. Finding the Hidden Flag
+
+Another hash was displayed on the profile page:
+
+<img src="./assets6/image3.png" alt="Hash found on the profile page" />
+
+I decoded the value in CyberChef. It was not hashed, but encoded with **Base64**, a common technique for hiding information.
+
+<img src="./assets6/image4.png" alt="Decoded flag result" />
+
+---
+
+<div align="center">
+
+**Challenge completed**
+
+</div>
