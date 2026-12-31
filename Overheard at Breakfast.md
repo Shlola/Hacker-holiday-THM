@@ -21,7 +21,7 @@ They are talking about social media, which then we lean 2 clues:
 
 2.  He uses an email <lambobytelotushotel@gmail.com>
 
-<img src="./assets/media/image1.png"
+<img src="./assets6/image1.png"
 style="width:6.26806in;height:4.16181in" />
 
 A quick search online, gave a name of a social named Gravatar. Rom being
@@ -35,19 +35,19 @@ Echo “email” -n \| md5sum
 
 To hash the email address I found:
 
-<img src="./assets/media/image2.png"
+<img src="./assets6/image2.png"
 style="width:4.34436in;height:1.33352in" />
 
 I pasted it at the end off the URL, and there is the user:
 
 There is another hash on the web page:
 
-<img src="./assets/media/image3.png"
+<img src="./assets6/image3.png"
 style="width:4.93391in;height:4.08281in" />
 
 I pasted it to Cyberchef and there is a flag, I was not hashed but
 encoded using Base64. A very common tatic used today by attacker to hide
 information.
 
-<img src="./assets/media/image4.png"
+<img src="./assets6/image4.png"
 style="width:6.26806in;height:3.3125in" />
